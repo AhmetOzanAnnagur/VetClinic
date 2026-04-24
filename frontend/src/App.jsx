@@ -1,38 +1,34 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import Navigation from './components/Navigation'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import Register from './pages/Register'
 import './App.css'
 
 function App() {
-  const [backendStatus, setBackendStatus] = useState('Loading...')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [user, setUser] = useState(null)
 
-  useEffect(() => {
-    // Try to connect to backend
-    const checkBackend = async () => {
-      try {
-        const response = await fetch('http://localhost:5000/health')
-        const data = await response.json()
-        setBackendStatus(`✅ Backend Connected: ${data.message}`)
-      } catch (error) {
-        setBackendStatus('⚠️ Backend not responding')
-      }
-    }
+  const handleLogin = (userData) => {
+    setIsAuthenticated(true)
+    setUser(userData)
+  }
 
-    checkBackend()
-  }, [])
+  const handleLogout = () => {
+    setIsAuthenticated(false)
+    setUser(null)
+  }
 
   return (
-    <div className="container">
-      <h1>🐾 VetClinic Management System</h1>
-      <div className="status-card">
-        <h2>System Status</h2>
-        <p>{backendStatus}</p>
-      </div>
-      <div className="info-card">
-        <h3>Welcome to Development</h3>
-        <p>Frontend is running on: <strong>http://localhost:5173</strong></p>
-        <p>Backend API: <strong>http://localhost:5000</strong></p>
-        <p>Database Admin: <strong>http://localhost:5050</strong> (admin@vetclinic.com / admin123)</p>
-      </div>
-    </div>
+    <Router>
+      <Navigation isAuthenticated={isAuthenticated} user={user} onLogout={handleLogout} />
+      <Routes>
+        <Route path="/" element={<Home isAuthenticated={isAuthenticated} user={user} />} />
+        <Route path="/login" element={<Login onLogin={handleLogin} />} />
+        <Route path="/register" element={<Register />} />
+      </Routes>
+    </Router>
   )
 }
 

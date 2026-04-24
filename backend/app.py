@@ -31,6 +31,9 @@ def create_app():
     from database.connection import db
     db.init_app(app)
     
+    # Import models to ensure they are registered
+    from database.models import User
+    
     # Create application context
     with app.app_context():
         # Create tables if they don't exist
@@ -74,9 +77,9 @@ def create_app():
             }
         }), 200
     
-    # Register blueprints (will be created later)
-    # from api.routes import api_bp
-    # app.register_blueprint(api_bp, url_prefix='/api')
+    # Register blueprints
+    from api.auth_routes import auth_bp
+    app.register_blueprint(auth_bp)
     
     return app
 
